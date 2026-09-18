@@ -17,7 +17,8 @@
 
 /*** NEOM8X macros ***/
 
-#define NEOM8X_BOOT_TIME_MS     1600
+#define NEOM8X_BOOT_TIME_MS             1600
+#define NEOM8X_SECONDS_MULTIPLICATOR    100000
 
 /*** NEOM8X structures ***/
 
