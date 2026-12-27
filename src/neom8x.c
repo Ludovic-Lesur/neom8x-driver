@@ -154,8 +154,11 @@ typedef struct {
 #ifdef NEOM8X_DRIVER_GPS_DATA_POSITION
     NEOM8X_position_t gps_position;
 #endif
+    // Filters.
+#if ((defined NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER) && (NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER > 0))
+    uint8_t decoded_nmea_frames_count;
+#endif
 #if ((defined NEOM8X_DRIVER_GPS_DATA_POSITION) && (NEOM8X_DRIVER_ALTITUDE_STABILITY_FILTER_MODE > 0))
-    // Altitude stability filter.
     uint8_t same_altitude_count;
     uint32_t previous_altitude;
 #endif
@@ -735,6 +738,9 @@ NEOM8X_status_t NEOM8X_start_acquisition(NEOM8X_acquisition_t* acquisition) {
     }
     // Reset context.
     neom8x_ctx.nmea_frame_received_flag = 0;
+#if ((defined NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER) && (NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER > 0))
+    neom8x_ctx.decoded_nmea_frames_count = 0;
+#endif
 #if ((defined NEOM8X_DRIVER_GPS_DATA_POSITION) && (NEOM8X_DRIVER_ALTITUDE_STABILITY_FILTER_MODE > 0))
     neom8x_ctx.same_altitude_count = 0;
     neom8x_ctx.previous_altitude = 0;
@@ -842,26 +848,34 @@ NEOM8X_status_t NEOM8X_process(void) {
         _NEOM8X_parse_nmea_gga((char_t*) neom8x_ctx.nmea_buffer[neom8x_ctx.nmea_buffer_idx_ready], &gps_position, &decode_success_flag);
         // Check decoding result.
         if (decode_success_flag != 0) {
-            // Copy data and update status.
-            _NEOM8X_copy_position(&gps_position, &(neom8x_ctx.gps_position));
-            acquisition_status = NEOM8X_ACQUISITION_STATUS_FOUND;
+#if ((defined NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER) && (NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER > 0))
+            neom8x_ctx.decoded_nmea_frames_count++;
+            // Ignore first frames.
+            if (neom8x_ctx.decoded_nmea_frames_count > NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER) {
+#endif
+                // Copy data and update status.
+                _NEOM8X_copy_position(&gps_position, &(neom8x_ctx.gps_position));
+                acquisition_status = NEOM8X_ACQUISITION_STATUS_FOUND;
 #if (NEOM8X_DRIVER_ALTITUDE_STABILITY_FILTER_MODE > 0)
-            // Directly exit if the filter is disabled.
-            if (NEOM8X_ALTITUDE_STABILITY_THRESHOLD >= 2) {
-                // Manage altitude stability count.
-                if ((neom8x_ctx.gps_position.altitude) == neom8x_ctx.previous_altitude) {
-                    neom8x_ctx.same_altitude_count++;
-                    // Compare to threshold.
-                    if (neom8x_ctx.same_altitude_count >= (NEOM8X_ALTITUDE_STABILITY_THRESHOLD - 1)) {
-                        // Update status.
-                        acquisition_status = NEOM8X_ACQUISITION_STATUS_STABLE;
+                // Directly exit if the filter is disabled.
+                if (NEOM8X_ALTITUDE_STABILITY_THRESHOLD >= 2) {
+                    // Manage altitude stability count.
+                    if ((neom8x_ctx.gps_position.altitude) == neom8x_ctx.previous_altitude) {
+                        neom8x_ctx.same_altitude_count++;
+                        // Compare to threshold.
+                        if (neom8x_ctx.same_altitude_count >= (NEOM8X_ALTITUDE_STABILITY_THRESHOLD - 1)) {
+                            // Update status.
+                            acquisition_status = NEOM8X_ACQUISITION_STATUS_STABLE;
+                        }
                     }
+                    else {
+                        neom8x_ctx.same_altitude_count = 0;
+                    }
+                    // Update previous altitude.
+                    neom8x_ctx.previous_altitude = (neom8x_ctx.gps_position.altitude);
                 }
-                else {
-                    neom8x_ctx.same_altitude_count = 0;
-                }
-                // Update previous altitude.
-                neom8x_ctx.previous_altitude = (neom8x_ctx.gps_position.altitude);
+#endif
+#if ((defined NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER) && (NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER > 0))
             }
 #endif
         }

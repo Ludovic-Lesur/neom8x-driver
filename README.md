@@ -42,6 +42,7 @@ Here is the versions compatibility table:
 | `NEOM8X_DRIVER_DELAY_ERROR_BASE_LAST` | `<value>` | Last error base of the low level delay driver. |
 | `NEOM8X_DRIVER_GPS_DATA_TIME` | `defined` / `undefined` | Enable or disable the time acquisition feature. |
 | `NEOM8X_DRIVER_GPS_DATA_POSITION` | `defined` / `undefined` | Enable or disable the position acquisition feature. |
+| `NEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER` | `<value>` | If defined and non-zero, define the number of first decoded NMEA frames to ignore. |
 | `NEOM8X_DRIVER_ALTITUDE_STABILITY_FILTER_MODE` | `0` / `1` / `2` | Altitude stability filter mode: `0` = disabled `1` = fixed `2` = dynamic.|
 | `NEOM8X_DRIVER_ALTITUDE_STABILITY_THRESHOLD` | `<value>` | Altitude stability filter threshold (used when mode is `1`).
 | `NEOM8X_DRIVER_VBCKP_CONTROL` | `defined` / `undefined` | Enable or disable the backup voltage pin control. |
@@ -63,6 +64,7 @@ cmake -DCMAKE_TOOLCHAIN_FILE="<toolchain_file_path>" \
       -DNEOM8X_DRIVER_DELAY_ERROR_BASE_LAST=0 \
       -DNEOM8X_DRIVER_GPS_DATA_TIME=ON \
       -DNEOM8X_DRIVER_GPS_DATA_POSITION=ON \
+      -DNEOM8X_DRIVER_FIRST_NMEA_FRAMES_FILTER=10 \
       -DNEOM8X_DRIVER_ALTITUDE_STABILITY_FILTER_MODE=2 \
       -DNEOM8X_DRIVER_ALTITUDE_STABILITY_THRESHOLD=5 \
       -DNEOM8X_DRIVER_VBCKP_CONTROL=ON \
